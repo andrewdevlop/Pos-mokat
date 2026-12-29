@@ -1,0 +1,5 @@
+const CACHE='mokat-pos-v43-3-23-backup-config-restore';
+const ASSETS=['./','./index.html','./owner.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./logo-mokat.png'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url),shell=e.request.mode==='navigate'||u.pathname.endsWith('/index.html')||u.pathname==='/';if(shell){e.respondWith((async()=>{try{const r=await fetch(e.request,{cache:'no-store'});caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r}catch(_){return(await caches.match(e.request))||(await caches.match('./index.html'))}})());return}e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(x=>x.put(e.request,r.clone()));return r})));});
